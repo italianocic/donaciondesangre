@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donación de Sangre – Hospital Italiano</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e2e0d6;
+    --text: #1a1917;
+    --muted: #6b6a65;
+    --accent: #c0392b;
+    --accent-bg: #fdf0ee;
+    --accent-text: #9b2b20;
+    --green: #1a6b4a;
+    --green-bg: #e8f4ee;
+    --green-text: #145c3d;
+    --danger: #c0392b;
+    --danger-bg: #fdf0ee;
+    --danger-text: #9b2b20;
+    --warn: #b35c00;
+    --warn-bg: #fff4e6;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo-area { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { width: 20px; height: 20px; fill: white; }
+  .logo-text { font-size: 15px; font-weight: 600; color: var(--text); }
+  .logo-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+  .header-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  main { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  .sum-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+  }
+  .sum-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  .sum-val { font-size: 28px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; }
+  .sum-card.taken .sum-val { color: var(--accent); }
+  .sum-card.avail .sum-val { color: var(--green); }
+  .sum-card.wait .sum-val { color: var(--warn); }
+
+  .section-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--muted); font-weight: 600; margin-bottom: 12px;
+  }
+
+  .slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 10px;
+  }
+
+  .slot-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+  .slot-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s;
+  }
+  .slot-card:hover:not(.full)::before { transform: scaleX(1); }
+  .slot-card:hover:not(.full) { border-color: var(--accent); transform: translateY(-1px); }
+  .slot-card.full::before { background: var(--danger); transform: scaleX(1); }
+
+  .slot-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .bar-wrap {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 4px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+  .bar-fill.full { background: var(--danger); }
+
+  .slot-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+  }
+  .slot-count { color: var(--muted); font-family: 'DM Mono', monospace; }
+  .slot-pill {
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .pill-ok { background: var(--green-bg); color: var(--green-text); }
+  .pill-full { background: var(--danger-bg); color: var(--danger-text); }
+  .pill-wait { background: var(--warn-bg); color: var(--warn); }
+
+  .slot-names {
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  .name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .cancel-btn {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 1px 4px;
+    opacity: 0.7;
+    transition: opacity 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .cancel-btn:hover { opacity: 1; text-decoration: underline; }
+
+  .waitlist-section {
+    margin-top: 10px;
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+  }
+  .waitlist-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--warn);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .waitlist-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .waitlist-pos {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-right: 5px;
+  }
+
+  /* Modal */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,25,23,0.45);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.75rem;
+    width: 380px;
+    max-width: 92vw;
+    animation: pop 0.18s ease;
+  }
+  @keyframes pop { from { opacity:0; transform: scale(0.96) translateY(6px); } to { opacity:1; transform: none; } }
+
+  .modal-head { margin-bottom: 1.25rem; }
+  .modal-head h2 { font-size: 17px; font-weight: 600; margin-bottom: 3px; }
+  .modal-head p { font-size: 13px; color: var(--muted); }
+
+  label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 5px; font-weight: 500; }
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    margin-bottom: 14px;
+  }
+  input[type="text"]:focus, input[type="password"]:focus { border-color: var(--accent); }
+
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .btn {
+    padding: 8px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: white; border: none; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-ghost { background: none; border: 1px solid var(--border); color: var(--muted); }
+  .btn-ghost:hover { background: var(--surface2); }
+
+  /* Cancel confirm modal */
+  .cancel-confirm-modal .modal-head h2 { color: var(--danger); }
+  .cancel-confirm-modal .btn-danger { background: var(--danger); color: white; border: none; }
+  .cancel-confirm-modal .btn-danger:hover { opacity: 0.88; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: var(--text);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    white-space: nowrap;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.promoted { background: var(--green); }
+
+  /* Admin button */
+  .btn-admin {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn-admin:hover { background: var(--border); color: var(--text); }
+
+  /* Admin panel overlay */
+  .admin-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,25,23,0.5);
+    z-index: 200;
+    align-items: flex-start;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+    overflow-y: auto;
+    padding: 2rem 1rem;
+  }
+  .admin-overlay.open { display: flex; }
+  .admin-panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    width: 100%;
+    max-width: 720px;
+    animation: pop 0.18s ease;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .admin-header {
+    background: var(--text);
+    color: white;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .admin-header h2 { font-size: 16px; font-weight: 600; }
+  .admin-header p { font-size: 12px; opacity: 0.6; margin-top: 2px; }
+  .admin-close {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: white;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .admin-close:hover { background: rgba(255,255,255,0.25); }
+
+  .admin-auth { padding: 2rem 1.5rem; }
+  .admin-auth-error {
+    font-size: 13px;
+    color: var(--danger);
+    margin-bottom: 12px;
+    display: none;
+  }
+  .admin-auth-error.show { display: block; }
+
+  .admin-content { display: none; padding: 1.5rem; }
+  .admin-content.show { display: block; }
+
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+  .admin-stat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    text-align: center;
+  }
+  .admin-stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 2px; }
+  .admin-stat-val { font-size: 22px; font-weight: 600; font-family: 'DM Mono', monospace; color: var(--text); }
+
+  .admin-slot-block {
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .admin-slot-head {
+    background: var(--surface2);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .admin-slot-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .admin-slot-badges { display: flex; gap: 6px; align-items: center; }
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .admin-table th {
+    background: var(--bg);
+    padding: 6px 14px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  .admin-table td {
+    padding: 7px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  .admin-table tr:last-child td { border-bottom: none; }
+  .wait-badge {
+    font-size: 10px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .admin-empty {
+    padding: 16px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    text-align: center;
+  }
+  .admin-cancel-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+  .admin-cancel-btn:hover { background: var(--danger-bg); }
+  .admin-logout {
+    margin-top: 1rem;
+    font-size: 13px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .admin-clear-btn {
+    margin-top: 0.5rem;
+    margin-left: 1rem;
+    font-size: 13px;
+    color: var(--danger);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .admin-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+
+  @media (max-width: 600px) {
+    header { padding: 1rem; }
+    main { padding: 1.25rem 1rem; }
+    .summary-grid { grid-template-columns: repeat(3,1fr); gap:8px; }
+    .sum-val { font-size: 22px; }
+    .header-badge { display: none; }
+    .admin-stats { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-icon">
+      <!-- blood drop icon -->
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C12 2 5 10.5 5 15a7 7 0 0 0 14 0C19 10.5 12 2 12 2z"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">Hospital Italiano</div>
+      <div class="logo-sub">Donación de sangre</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="header-badge">7:45 – 12:00 · máx. 6 · c/20 min</div>
+    <button class="btn-admin" onclick="openAdmin()">⚙ Admin</button>
+  </div>
+</header>
+
+<main>
+  <div class="summary-grid">
+    <div class="sum-card taken">
+      <div class="sum-label">Tomados</div>
+      <div class="sum-val" id="s-taken">0</div>
+    </div>
+    <div class="sum-card avail">
+      <div class="sum-label">Disponibles</div>
+      <div class="sum-val" id="s-avail">0</div>
+    </div>
+    <div class="sum-card wait">
+      <div class="sum-label">En espera</div>
+      <div class="sum-val" id="s-wait">0</div>
+    </div>
+  </div>
+
+  <div class="section-label">Elegí tu horario para donar</div>
+  <div class="slot-grid" id="slot-grid"></div>
+</main>
+
+<!-- Book / waitlist modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-title">Reservar turno</h2>
+      <p id="modal-sub"></p>
+    </div>
+    <label for="name-input">Nombre completo</label>
+    <input type="text" id="name-input" placeholder="Ej: María González" autocomplete="off" />
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmBook()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel confirm modal (user self-cancel) -->
+<div class="overlay" id="cancel-overlay">
+  <div class="modal cancel-confirm-modal">
+    <div class="modal-head">
+      <h2>Cancelar turno</h2>
+      <p id="cancel-modal-sub"></p>
+    </div>
+    <label for="cancel-name-input">Tu nombre completo (para verificar)</label>
+    <input type="text" id="cancel-name-input" placeholder="Ej: María González" autocomplete="off" />
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeCancelModal()">Volver</button>
+      <button class="btn btn-primary" style="background:var(--danger)" onclick="confirmUserCancel()">Cancelar turno</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin panel -->
+<div class="admin-overlay" id="admin-overlay">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <div>
+        <h2>Panel de Administración</h2>
+        <p>Hospital Italiano · Donación de sangre</p>
+      </div>
+      <button class="admin-close" onclick="closeAdmin()">✕</button>
+    </div>
+
+    <div class="admin-auth" id="admin-auth">
+      <label for="pwd-input">Contraseña</label>
+      <input type="password" id="pwd-input" placeholder="Ingresá la contraseña" autocomplete="off" />
+      <div class="admin-auth-error" id="auth-error">Contraseña incorrecta. Intentá de nuevo.</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeAdmin()">Cancelar</button>
+        <button class="btn btn-primary" onclick="checkPassword()">Ingresar</button>
+      </div>
+    </div>
+
+    <div class="admin-content" id="admin-content">
+      <div class="admin-stats">
+        <div class="admin-stat"><div class="admin-stat-label">Tomados</div><div class="admin-stat-val" id="a-taken">0</div></div>
+        <div class="admin-stat"><div class="admin-stat-label">Disponibles</div><div class="admin-stat-val" id="a-avail">0</div></div>
+        <div class="admin-stat"><div class="admin-stat-label">En espera</div><div class="admin-stat-val" id="a-wait">0</div></div>
+      </div>
+      <div id="admin-list"></div>
+      <div class="admin-footer">
+        <button class="admin-logout" onclick="adminLogout()">Cerrar sesión</button>
+        <button class="admin-clear-btn" onclick="adminClearAll()">Borrar todos los turnos</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Constants ─────────────────────────────────────────
+const MAX = 6;
+const STORAGE_KEY = 'hi_donacion_turnos_v1';
+const ADMIN_PASS = 'hospital.cic';
+
+// ── Slots setup ───────────────────────────────────────
+function buildSlotsConfig() {
+  const slots = [];
+  let cur = 7 * 60 + 45;
+  const endTime = 12 * 60;
+  while (cur < endTime) {
+    slots.push({ start: cur, end: Math.min(cur + 20, endTime), bookings: [], waitlist: [] });
+    cur += 20;
+  }
+  return slots;
+}
+
+// ── Persistence ───────────────────────────────────────
+function saveData() {
+  const data = SLOTS_CONFIG.map(s => ({
+    start: s.start,
+    end: s.end,
+    bookings: s.bookings,
+    waitlist: s.waitlist
+  }));
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    data.forEach(saved => {
+      const slot = SLOTS_CONFIG.find(s => s.start === saved.start);
+      if (slot) {
+        slot.bookings = saved.bookings || [];
+        slot.waitlist = saved.waitlist || [];
+      }
+    });
+  } catch(e) {}
+}
+
+const SLOTS_CONFIG = buildSlotsConfig();
+loadData();
+
+let activeIdx = null;
+let activeMode = 'book'; // 'book' | 'wait'
+let cancelPendingIdx = null;
+let cancelPendingType = null; // 'book' | 'wait'
+let cancelPendingBi = null;
+let adminAuthed = false;
+
+function fmt(m) {
+  const h = Math.floor(m / 60), mn = m % 60;
+  return h + ':' + (mn < 10 ? '0' : '') + mn;
+}
+
+// ── Render ────────────────────────────────────────────
+function render() {
+  const grid = document.getElementById('slot-grid');
+  grid.innerHTML = '';
+  let taken = 0, waiting = 0;
+
+  SLOTS_CONFIG.forEach((s, i) => {
+    const n = s.bookings.length;
+    const w = s.waitlist.length;
+    const full = n >= MAX;
+    taken += n;
+    waiting += w;
+    const pct = Math.round((n / MAX) * 100);
+
+    const card = document.createElement('div');
+    card.className = 'slot-card' + (full ? ' full' : '');
+
+    let pillHTML = full
+      ? `<span class="slot-pill pill-full">Completo</span>`
+      : `<span class="slot-pill pill-ok">Disponible</span>`;
+
+    let namesHTML = '';
+    if (n > 0) {
+      namesHTML = `<div class="slot-names">${s.bookings.map((b, bi) =>
+        `<div class="name-row">
+          <span>${b}</span>
+          <button class="cancel-btn" onclick="openUserCancel(${i},'book',${bi},event)">✕ cancelar</button>
+        </div>`
+      ).join('')}</div>`;
+    }
+
+    let waitHTML = '';
+    if (w > 0) {
+      waitHTML = `<div class="waitlist-section">
+        <div class="waitlist-label">⏳ Lista de espera (${w})</div>
+        ${s.waitlist.map((b, bi) =>
+          `<div class="waitlist-row">
+            <span><span class="waitlist-pos">#${bi+1}</span>${b}</span>
+            <button class="cancel-btn" onclick="openUserCancel(${i},'wait',${bi},event)">✕</button>
+          </div>`
+        ).join('')}
+      </div>`;
+    }
+
+    card.innerHTML = `
+      <div class="slot-time">${fmt(s.start)} – ${fmt(s.end)}</div>
+      <div class="bar-wrap"><div class="bar-fill${full?' full':''}" style="width:${pct}%"></div></div>
+      <div class="slot-meta">
+        <span class="slot-count">${n} / ${MAX}${w > 0 ? ` · <span style="color:var(--warn)">${w} esp.</span>` : ''}</span>
+        ${pillHTML}
+      </div>
+      ${namesHTML}
+      ${waitHTML}
+    `;
+
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', (e) => {
+      if (e.target.classList.contains('cancel-btn') || e.target.closest('.cancel-btn')) return;
+      openModal(i, full ? 'wait' : 'book');
+    });
+
+    grid.appendChild(card);
+  });
+
+  const total = SLOTS_CONFIG.length * MAX;
+  document.getElementById('s-taken').textContent = taken;
+  document.getElementById('s-avail').textContent = total - taken;
+  document.getElementById('s-wait').textContent = waiting;
+
+  if (adminAuthed && document.getElementById('admin-overlay').classList.contains('open')) {
+    renderAdminList();
+  }
+}
+
+// ── Book modal ────────────────────────────────────────
+function openModal(i, mode) {
+  activeIdx = i;
+  activeMode = mode;
+  const s = SLOTS_CONFIG[i];
+  const free = MAX - s.bookings.length;
+  const title = document.getElementById('modal-title');
+  const sub = document.getElementById('modal-sub');
+
+  if (mode === 'wait') {
+    title.textContent = 'Lista de espera';
+    sub.textContent = fmt(s.start) + ' – ' + fmt(s.end) + ' · Completo · posición #' + (s.waitlist.length + 1);
+  } else {
+    title.textContent = 'Reservar turno';
+    sub.textContent = fmt(s.start) + ' – ' + fmt(s.end) + ' · ' + free + ' lugar' + (free === 1 ? '' : 'es') + ' disponible' + (free === 1 ? '' : 's');
+  }
+
+  document.getElementById('name-input').value = '';
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(() => document.getElementById('name-input').focus(), 80);
+}
+
+function closeModal() {
+  document.getElementById('overlay').classList.remove('open');
+}
+
+function confirmBook() {
+  const name = document.getElementById('name-input').value.trim();
+  if (!name) { showToast('Ingresá tu nombre completo'); return; }
+  const s = SLOTS_CONFIG[activeIdx];
+
+  if (activeMode === 'wait') {
+    s.waitlist.push(name);
+    saveData();
+    closeModal();
+    render();
+    showToast('⏳ ' + name + ' en lista de espera para las ' + fmt(s.start));
+    return;
+  }
+
+  if (s.bookings.length >= MAX) {
+    s.waitlist.push(name);
+    saveData();
+    closeModal();
+    render();
+    showToast('⏳ Horario lleno. ' + name + ' anotado en lista de espera');
+    return;
+  }
+
+  s.bookings.push(name);
+  saveData();
+  closeModal();
+  render();
+  showToast('✓ Turno reservado para las ' + fmt(s.start));
+}
+
+// ── User self-cancel modal ────────────────────────────
+function openUserCancel(si, type, bi, e) {
+  e.stopPropagation();
+  cancelPendingIdx = si;
+  cancelPendingType = type;
+  cancelPendingBi = bi;
+  const s = SLOTS_CONFIG[si];
+  const name = type === 'book' ? s.bookings[bi] : s.waitlist[bi];
+  const sub = document.getElementById('cancel-modal-sub');
+  sub.textContent = (type === 'book' ? 'Turno confirmado' : 'Lista de espera') + ' · ' + fmt(s.start) + ' – ' + fmt(s.end) + ' · ' + name;
+  document.getElementById('cancel-name-input').value = '';
+  document.getElementById('cancel-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('cancel-name-input').focus(), 80);
+}
+
+function closeCancelModal() {
+  document.getElementById('cancel-overlay').classList.remove('open');
+  cancelPendingIdx = null;
+  cancelPendingType = null;
+  cancelPendingBi = null;
+}
+
+function confirmUserCancel() {
+  const inputName = document.getElementById('cancel-name-input').value.trim().toLowerCase();
+  if (!inputName) { showToast('Ingresá tu nombre para confirmar'); return; }
+
+  const s = SLOTS_CONFIG[cancelPendingIdx];
+  const list = cancelPendingType === 'book' ? s.bookings : s.waitlist;
+  const storedName = list[cancelPendingBi];
+
+  if (storedName.toLowerCase() !== inputName) {
+    showToast('El nombre no coincide. Verificá e intentá de nuevo.');
+    return;
+  }
+
+  if (cancelPendingType === 'book') {
+    s.bookings.splice(cancelPendingBi, 1);
+    if (s.waitlist.length > 0) {
+      const promoted = s.waitlist.shift();
+      s.bookings.push(promoted);
+      saveData();
+      closeCancelModal();
+      render();
+      showToast('🎉 ' + promoted + ' promovido de lista de espera', true);
+    } else {
+      saveData();
+      closeCancelModal();
+      render();
+      showToast('Turno de ' + storedName + ' cancelado');
+    }
+  } else {
+    s.waitlist.splice(cancelPendingBi, 1);
+    saveData();
+    closeCancelModal();
+    render();
+    showToast('Espera de ' + storedName + ' cancelada');
+  }
+}
+
+// ── Toast ─────────────────────────────────────────────
+function showToast(msg, promoted = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('promoted', promoted);
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── Admin ─────────────────────────────────────────────
+function openAdmin() {
+  document.getElementById('admin-overlay').classList.add('open');
+  if (adminAuthed) {
+    showAdminContent();
+  } else {
+    document.getElementById('admin-auth').style.display = '';
+    document.getElementById('admin-content').classList.remove('show');
+    document.getElementById('pwd-input').value = '';
+    document.getElementById('auth-error').classList.remove('show');
+    setTimeout(() => document.getElementById('pwd-input').focus(), 80);
+  }
+}
+
+function closeAdmin() {
+  document.getElementById('admin-overlay').classList.remove('open');
+}
+
+function checkPassword() {
+  if (document.getElementById('pwd-input').value === ADMIN_PASS) {
+    adminAuthed = true;
+    document.getElementById('auth-error').classList.remove('show');
+    showAdminContent();
+  } else {
+    document.getElementById('auth-error').classList.add('show');
+    document.getElementById('pwd-input').value = '';
+    document.getElementById('pwd-input').focus();
+  }
+}
+
+function adminLogout() {
+  adminAuthed = false;
+  document.getElementById('admin-content').classList.remove('show');
+  document.getElementById('admin-auth').style.display = '';
+  document.getElementById('pwd-input').value = '';
+  document.getElementById('auth-error').classList.remove('show');
+}
+
+function showAdminContent() {
+  document.getElementById('admin-auth').style.display = 'none';
+  document.getElementById('admin-content').classList.add('show');
+  renderAdminList();
+}
+
+function adminCancelBook(si, bi) {
+  const s = SLOTS_CONFIG[si];
+  const name = s.bookings[bi];
+  s.bookings.splice(bi, 1);
+  if (s.waitlist.length > 0) {
+    const promoted = s.waitlist.shift();
+    s.bookings.push(promoted);
+    saveData();
+    render();
+    renderAdminList();
+    showToast('🎉 ' + promoted + ' promovido de lista de espera', true);
+  } else {
+    saveData();
+    render();
+    renderAdminList();
+    showToast('Admin: turno de ' + name + ' cancelado');
+  }
+}
+
+function adminCancelWait(si, bi) {
+  const s = SLOTS_CONFIG[si];
+  const name = s.waitlist[bi];
+  s.waitlist.splice(bi, 1);
+  saveData();
+  render();
+  renderAdminList();
+  showToast('Admin: espera de ' + name + ' cancelada');
+}
+
+function adminClearAll() {
+  if (!confirm('¿Seguro que querés borrar TODOS los turnos y listas de espera?')) return;
+  SLOTS_CONFIG.forEach(s => { s.bookings = []; s.waitlist = []; });
+  saveData();
+  render();
+  renderAdminList();
+  showToast('Todos los turnos fueron eliminados');
+}
+
+function renderAdminList() {
+  let taken = 0, waiting = 0;
+  SLOTS_CONFIG.forEach(s => { taken += s.bookings.length; waiting += s.waitlist.length; });
+  const total = SLOTS_CONFIG.length * MAX;
+
+  document.getElementById('a-taken').textContent = taken;
+  document.getElementById('a-avail').textContent = total - taken;
+  document.getElementById('a-wait').textContent = waiting;
+
+  const list = document.getElementById('admin-list');
+  let html = '';
+  let anyData = false;
+
+  SLOTS_CONFIG.forEach((s, si) => {
+    const n = s.bookings.length;
+    const w = s.waitlist.length;
+    if (n === 0 && w === 0) return;
+    anyData = true;
+
+    const badge = n >= MAX
+      ? `<span class="slot-pill pill-full" style="font-size:10px;padding:2px 8px;">Completo</span>`
+      : `<span class="slot-pill pill-ok" style="font-size:10px;padding:2px 8px;">${n}/${MAX}</span>`;
+
+    let rows = '';
+    s.bookings.forEach((name, bi) => {
+      rows += `<tr>
+        <td>${bi + 1}</td>
+        <td>${name}</td>
+        <td><span class="slot-pill pill-ok" style="font-size:10px;padding:1px 7px;">Confirmado</span></td>
+        <td><button class="admin-cancel-btn" onclick="adminCancelBook(${si},${bi})">Dar de baja</button></td>
+      </tr>`;
+    });
+    s.waitlist.forEach((name, wi) => {
+      rows += `<tr>
+        <td style="color:var(--warn)">E${wi + 1}</td>
+        <td>${name} <span class="wait-badge">espera</span></td>
+        <td><span class="slot-pill pill-wait" style="font-size:10px;padding:1px 7px;">En espera</span></td>
+        <td><button class="admin-cancel-btn" onclick="adminCancelWait(${si},${wi})">Dar de baja</button></td>
+      </tr>`;
+    });
+
+    html += `
+      <div class="admin-slot-block">
+        <div class="admin-slot-head">
+          <span class="admin-slot-time">${fmt(s.start)} – ${fmt(s.end)}</span>
+          <div class="admin-slot-badges">${badge}</div>
+        </div>
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Nombre</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  });
+
+  if (!anyData) {
+    html = '<div class="admin-empty">Todavía no hay nadie anotado.</div>';
+  }
+
+  list.innerHTML = html;
+}
+
+// ── Event listeners ───────────────────────────────────
+document.getElementById('admin-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeAdmin();
+});
+document.getElementById('pwd-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkPassword();
+});
+document.getElementById('name-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') confirmBook();
+});
+document.getElementById('cancel-name-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') confirmUserCancel();
+});
+document.getElementById('overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+document.getElementById('cancel-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeCancelModal();
+});
+
+render();
+</script>
+</body>
+</html>
